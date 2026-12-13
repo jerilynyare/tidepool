@@ -23,27 +23,29 @@ export default function Home() {
   const sortedPosts = useMemo(() => {
     const result = [...posts];
 
-    switch (sortBy) {
-      case "oldest":
-        return result.sort(
-          (a, b) =>
+    return result.sort((a, b) => {
+      // Pinned posts always appear first
+      if (a.isPinned !== b.isPinned) {
+        return Number(b.isPinned) - Number(a.isPinned);
+      }
+      switch (sortBy) {
+        case "oldest":
+          return (
             new Date(a.publishedAt || a.createdAt) -
-            new Date(b.publishedAt || b.createdAt),
-        );
+            new Date(b.publishedAt || b.createdAt)
+          );
 
-      case "title":
-        return result.sort((a, b) =>
-          (a.title || "").localeCompare(b.title || ""),
-        );
+        case "title":
+          return (a.title || "").localeCompare(b.title || "");
 
-      case "newest":
-      default:
-        return result.sort(
-          (a, b) =>
+        case "newest":
+        default:
+          return (
             new Date(b.publishedAt || b.createdAt) -
-            new Date(a.publishedAt || a.createdAt),
-        );
-    }
+            new Date(a.publishedAt || a.createdAt)
+          );
+      }
+    });
   }, [posts, sortBy]);
 
   return (

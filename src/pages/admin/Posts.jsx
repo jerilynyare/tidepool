@@ -10,6 +10,7 @@ import {
   ImagePlus,
   Pencil,
   Trash2,
+  Pin,
   X,
 } from "lucide-react";
 
@@ -19,6 +20,7 @@ import {
   updatePost,
   deletePost,
   uploadPostImage,
+  setPostPinned,
 } from "../../features/posts/api/posts.api";
 
 // Convert the TipTap JSON content into readable text for the editor.
@@ -88,6 +90,7 @@ export default function Posts() {
   const [uploading, setUploading] = useState(false);
   const [message, setMessage] = useState("");
   const [formError, setFormError] = useState("");
+  const [pinningPostId, setPinningPostId] = useState(null);
 
   const fileInputRef = useRef(null);
 
@@ -227,6 +230,28 @@ export default function Posts() {
       setFormError(err.message || "Something went wrong while saving.");
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function handleTogglePin(post) {
+    try {
+      setPinningPostId(post.id);
+      setFormError("");
+      setMessage("");
+
+      await setPostPinned(post.id, !post.isPinned);
+
+      await refreshPosts();
+
+      setMessage(
+        post.isPinned
+          ? `"${post.title}" has been unpinned.`
+          : `"${post.title}" has been pinned.`,
+      );
+    } catch (err) {
+      setFormError(err.message || "Failed to update pin status.");
+    } finally {
+      setPinningPostId(null);
     }
   }
 
@@ -607,6 +632,12 @@ export default function Posts() {
 
                   <div className="min-w-0 flex-1">
                     <div className="mb-2 flex flex-wrap items-center gap-2">
+                      {post.isPinned && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-steelteal/15 px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-seafoam">
+                          <Pin size={11} />
+                          Pinned
+                        </span>
+                      )}
                       <span
                         className={`rounded-full px-2 py-1 font-mono text-[10px] uppercase tracking-wider ${
                           post.status === "published"
@@ -638,6 +669,25 @@ export default function Posts() {
                   </div>
 
                   <div className="flex shrink-0 items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleTogglePin(post)}
+                      disabled={pinningPostId === post.id}
+                      aria-label={post.isPinned ? "Unpin post" : "Pin post"}
+                      className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs transition disabled:opacity-50 ${
+                        post.isPinned
+                          ? "border-steelteal/40 bg-steelteal/10 text-seafoam"
+                          : "border-white/10 text-seafoam/70 hover:bg-white/5 hover:text-seafoam"
+                      }`}
+                    >
+                      {pinningPostId === post.id ? (
+                        <Loader2 size={14} className="animate-spin" />
+                      ) : (
+                        <Pin size={14} />
+                      )}
+
+                      {post.isPinned ? "Unpin" : "Pin"}
+                    </button>
                     <button
                       onClick={() => openEditPost(post)}
                       className="inline-flex items-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-xs text-seafoam/70 transition hover:bg-white/5 hover:text-seafoam"

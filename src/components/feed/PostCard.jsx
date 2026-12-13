@@ -1,3 +1,5 @@
+import { Pin } from "lucide-react";
+
 export default function PostCard({ post, onClick, view = "tiles" }) {
   // LIST VIEW
   if (view === "list") {
@@ -20,6 +22,12 @@ export default function PostCard({ post, onClick, view = "tiles" }) {
           ) : (
             <div className="h-full w-full bg-gradient-to-br from-slateocean/80 via-midnight to-obsidian" />
           )}
+
+          {post.isPinned && (
+            <div className="absolute left-1.5 top-1.5 rounded-md border border-steelteal/40 bg-obsidian/90 p-1 text-seafoam shadow-lg backdrop-blur-sm">
+              <Pin size={12} className="fill-seafoam/30" />
+            </div>
+          )}
         </div>
 
         {/* Post information */}
@@ -32,6 +40,13 @@ export default function PostCard({ post, onClick, view = "tiles" }) {
             <span className="rounded border border-seafoam/20 px-2 py-0.5 font-mono text-[9px] text-seafoam/60">
               {post.type === "quick" ? "QUICK NOTE" : "ARTICLE"}
             </span>
+
+            {post.isPinned && (
+              <span className="inline-flex items-center gap-1 rounded border border-steelteal/40 bg-steelteal/10 px-2 py-0.5 font-mono text-[9px] uppercase tracking-wider text-seafoam">
+                <Pin size={10} className="fill-seafoam/30" />
+                Pinned
+              </span>
+            )}
           </div>
 
           <h3 className="line-clamp-1 font-display text-sm font-bold text-white transition group-hover:text-seafoam sm:text-base">
@@ -52,7 +67,7 @@ export default function PostCard({ post, onClick, view = "tiles" }) {
     );
   }
 
-  // TILE VIEW — YOUR ORIGINAL DESIGN
+  // TILE VIEW
   return (
     <button
       type="button"
@@ -72,6 +87,14 @@ export default function PostCard({ post, onClick, view = "tiles" }) {
       )}
 
       <div className="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/40 to-transparent" />
+
+      {/* Pinned indicator */}
+      {post.isPinned && (
+        <div className="absolute left-3 top-3 z-10 inline-flex items-center gap-1.5 rounded-full border border-steelteal/40 bg-obsidian/90 px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-wider text-seafoam shadow-lg backdrop-blur-sm">
+          <Pin size={11} className="fill-seafoam/30" />
+          Pinned
+        </div>
+      )}
 
       <div className="absolute inset-x-0 bottom-0 space-y-2 p-4">
         <div className="flex items-center justify-between gap-2">

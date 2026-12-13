@@ -7,10 +7,7 @@ function mapPost(post) {
     type: post.post_type === "quick" ? "quick" : "long",
     category: post.category,
 
-    // Publication status
     status: post.status,
-
-    // Project status is separate
     projectStatus: post.project_status,
 
     title: post.title,
@@ -19,7 +16,7 @@ function mapPost(post) {
     imageUrl: post.image_url,
     imageCaption: post.image_caption,
     highlight: post.highlight,
-
+    isPinned: post.is_pinned ?? false,
     tags: (post.post_tags ?? []).map((item) => item.tags?.name).filter(Boolean),
 
     publishedAt: post.published_at,
@@ -41,6 +38,7 @@ const POST_SELECT = `
   image_url,
   image_caption,
   highlight,
+  is_pinned,
   published_at,
   created_at,
   updated_at,
@@ -164,6 +162,23 @@ export async function updatePost(id, post) {
     })
     .eq("id", id)
     .select()
+    .single();
+
+  if (error) throw error;
+
+  return data;
+}
+
+// Pin or unpin a post
+export async function setPostPinned(id, isPinned) {
+  const { data, error } = await supabase
+    .from("posts")
+    .update({
+      is_pinned: isPinned,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", id)
+    .select("id, is_pinned")
     .single();
 
   if (error) throw error;
